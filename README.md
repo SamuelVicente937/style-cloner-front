@@ -1,32 +1,69 @@
-# React + TypeScript + Vite
+# Style-Cloner Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React client for Style-Cloner: paste a website address, preview the design tokens extracted from it, copy them as CSS or JSON, and download them as a ZIP.
 
-Currently, two official plugins are available:
+It talks to the API in the sibling repository [style-cloner-back](https://github.com/SamuelVicente937/style-cloner-back), which must be running.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What you get
 
-## React Compiler
+- **Palette:** each color with its semantic role (`primary`, `background`, `text`, …) and CSS variable name.
+- **Typography:** font families, sizes and weights.
+- **Output tabs:** `tokens.css` and `tokens.json`, with copy to clipboard.
+- **Download:** `style-tokens.zip`. The link expires 15 minutes after the analysis.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Style-Cloner extracts a site's design tokens; it does not copy its HTML, layout, images or fonts. See the API README for the full scope.
 
-## Expanding the Oxlint configuration
+## Requirements
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+- [Bun](https://bun.sh)
+- The Style-Cloner API running locally (default `http://localhost:3000`)
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Setup
+
+```bash
+bun install
+cp .env.example .env
+bun run dev            # http://localhost:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+| Variable       | Example                 | Description                                   |
+| -------------- | ----------------------- | --------------------------------------------- |
+| `VITE_API_URL` | `http://localhost:3000` | Base URL of the API. A trailing slash is ignored. |
+
+The API only accepts requests from its `FRONTEND_URL` (default `http://localhost:5173`). If you run the client on another port, set the API's `FRONTEND_URL` to match.
+
+### Running both apps
+
+Start each app in its own terminal:
+
+```bash
+# terminal 1, in style-cloner-back
+bun run start:dev
+
+# terminal 2, in style-cloner-front
+bun run dev
+```
+
+## Scripts
+
+| Command              | What it does                         |
+| -------------------- | ------------------------------------ |
+| `bun run dev`        | Vite dev server                      |
+| `bun run build`      | Typecheck and production build       |
+| `bun run preview`    | Serve the production build           |
+| `bun run test`       | Run tests once (Vitest + jsdom)      |
+| `bun run test:watch` | Run tests in watch mode              |
+| `bun run lint`       | Lint with oxlint                     |
+
+## Project structure
+
+```text
+src/
+  components/   UrlInput, PalettePreview, TypographyPreview, OutputTabs, DownloadButton
+  hooks/        useAnalyze: calls POST /api/analyze and maps API errors
+  lib/          tokens.ts: renders tokens.css / tokens.json identical to the API output
+  pages/        Home
+  types/        API response types
+  config.ts     API_URL and resolveApiUrl
+  test/         test setup and fixtures
+```
